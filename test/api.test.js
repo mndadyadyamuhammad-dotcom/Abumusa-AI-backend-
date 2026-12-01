@@ -41,7 +41,10 @@ describe('health check', () => {
 
     const serialized = JSON.stringify(body);
     assert.ok(!serialized.includes('test-verify-token'), 'verify token must not be exposed');
-    assert.ok(!serialized.includes('apiKey'), 'no key field should be exposed');
+    assert.ok(
+      !/"(apiKey|token|secret|password)"/i.test(serialized),
+      'no raw secret field should be exposed',
+    );
   });
 
   it('is also available under /api/health', async () => {
