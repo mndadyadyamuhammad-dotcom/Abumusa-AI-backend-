@@ -84,6 +84,11 @@ Response `200`:
     "corsOrigins": "all_origins",
     "apiKeyProtected": false
   },
+  "integrations": {
+    "gemini": "configured",
+    "whatsapp": "configured",
+    "supabase": "not_configured"
+  },
   "storage": { "conversations": 0, "messages": 0, "storage": "memory" },
   "endpoints": {
     "info": "GET /api",
@@ -94,7 +99,9 @@ Response `200`:
 }
 ```
 
-`checks.*` values are `ok`, `configured` or `not_configured` - never the secret itself.
+`checks.*` and `integrations.*` values are `ok`, `configured` or `not_configured` - never the secret itself.
+`integrations` is the grouped view of the three external services and is what a frontend can use to warn
+about a missing key before the first chat request.
 
 ---
 
