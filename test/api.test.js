@@ -18,9 +18,10 @@ before(async () => {
     API_KEY: '',
   });
   const app = createApp({ config });
-  server = app.listen(0, '127.0.0.1');
+  // Bind like the real server (0.0.0.0) so the test exercises the same stack.
+  server = app.listen(0, '0.0.0.0');
   await new Promise((resolve) => server.once('listening', resolve));
-  baseUrl = `http://127.0.0.1:${server.address().port}`;
+  baseUrl = `http://0.0.0.0:${server.address().port}`;
 });
 
 after(async () => {
@@ -102,9 +103,9 @@ describe('CORS', () => {
       GEMINI_API_KEY: '',
     });
     const restrictedApp = createApp({ config: restrictedConfig });
-    const restrictedServer = restrictedApp.listen(0, '127.0.0.1');
+    const restrictedServer = restrictedApp.listen(0, '0.0.0.0');
     await new Promise((resolve) => restrictedServer.once('listening', resolve));
-    const restrictedUrl = `http://127.0.0.1:${restrictedServer.address().port}`;
+    const restrictedUrl = `http://0.0.0.0:${restrictedServer.address().port}`;
 
     try {
       const allowed = await fetch(`${restrictedUrl}/health`, {
