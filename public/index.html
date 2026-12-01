@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abumusa AI - Backend Test Console</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+      h1 { font-size: 1.15rem; margin: 0 0 4px; }
+      p.sub { margin: 0 0 20px; color: #94a3b8; font-size: 0.85rem; }
+      .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+      label { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #94a3b8; margin-bottom: 6px; }
+      input, textarea {
+        width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px;
+        border: 1px solid #475569; background: #0f172a; color: #e2e8f0; font-size: 0.95rem;
+      }
+      textarea { min-height: 84px; resize: vertical; }
+      button {
+        margin-top: 12px; padding: 10px 18px; border: 0; border-radius: 8px;
+        background: #22c55e; color: #04210f; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+      }
+      button:disabled { opacity: 0.6; cursor: progress; }
+      pre {
+        margin: 12px 0 0; padding: 12px; border-radius: 8px; background: #0b1220;
+        border: 1px solid #334155; overflow: auto; max-height: 280px; font-size: 0.82rem; white-space: pre-wrap;
+      }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; }
+      .row > div { flex: 1 1 220px; }
+      .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; margin-right: 6px; }
+      .ok { background: #14532d; color: #86efac; }
+      .warn { background: #422006; color: #fcd34d; }
+    </style>
+  </head>
+  <body>
+    <h1>Abumusa AI - Backend Test Console</h1>
+    <p class="sub">Diagnostic page served by this backend. It is not your app frontend and does not change it.</p>
+
+    <div class="card">
+      <label>Backend base URL</label>
+      <input id="baseUrl" readonly />
+      <div id="health" class="row" style="margin-top: 12px"></div>
+      <pre id="healthOut">Press "Check health" to query GET /health</pre>
+      <button id="healthBtn" type="button">Check health</button>
+    </div>
+
+    <div class="card">
+      <label>Message for POST /api/chat</label>
+      <textarea id="message">Hello! Who are you?</textarea>
+      <button id="sendBtn" type="button">Send message</button>
+      <pre id="chatOut">No request sent yet.</pre>
+    </div>
+
+    <script>
+      const baseUrl = window.location.origin;
+      document.getElementById('baseUrl').value = baseUrl;
+
+      const healthOut = document.getElementById('healthOut');
+      const chatOut = document.getElementById('chatOut');
+
+      function renderHealth(data) {
+        const box = document.getElementById('health');
+        box.innerHTML = '';
+        const checks = data.checks || {};
+        for (const [key, value] of Object.entries(checks)) {
+          const span = document.createElement('div');
+          const state = String(value);
+          span.innerHTML =
+            '<span class="pill ' +
+            (state === 'ok' || state === 'configured' ? 'ok' : 'warn') +
+            '">' +
+            state +
+            '</span>' +
+            key;
+          box.appendChild(span);
+        }
+      }
+
+      document.getElementById('healthBtn').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+          const response = await fetch(baseUrl + '/health');
+          const data = await response.json();
+          healthOut.textContent = JSON.stringify(data, null, 2);
+          renderHealth(data);
+        } catch (error) {
+          healthOut.textContent = 'Request failed: ' + error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      document.getElementById('sendBtn').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        chatOut.textContent = 'Sending...';
+        try {
+          const response = await fetch(baseUrl + '/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: document.getElementById('message').value }),
+          });
+          const data = await response.json();
+          chatOut.textContent = JSON.stringify(data, null, 2);
+        } catch (error) {
+          chatOut.textContent = 'Request failed: ' + error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
