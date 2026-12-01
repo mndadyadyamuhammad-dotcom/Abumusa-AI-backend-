@@ -6,6 +6,7 @@ export function createHealthRouter({ config, store }) {
   const router = Router();
 
   router.get('/', (req, res) => {
+    const summary = publicConfigSummary(config);
     res.json({
       ok: true,
       status: 'ok',
@@ -16,7 +17,13 @@ export function createHealthRouter({ config, store }) {
       timestamp: new Date().toISOString(),
       checks: {
         server: 'ok',
-        ...publicConfigSummary(config),
+        ...summary,
+      },
+      // Grouped, secret-free view of the external integrations.
+      integrations: {
+        gemini: summary.gemini,
+        whatsapp: summary.whatsapp,
+        supabase: summary.supabase,
       },
       storage: store?.stats?.() ?? null,
       endpoints: {

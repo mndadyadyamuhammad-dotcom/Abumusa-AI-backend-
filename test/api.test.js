@@ -39,6 +39,9 @@ describe('health check', () => {
     assert.equal(body.checks.server, 'ok');
     assert.equal(body.checks.gemini, 'not_configured');
     assert.equal(body.checks.whatsapp, 'not_configured');
+    assert.equal(body.integrations.gemini, 'not_configured');
+    assert.equal(body.integrations.whatsapp, 'not_configured');
+    assert.equal(body.integrations.supabase, 'not_configured');
 
     const serialized = JSON.stringify(body);
     assert.ok(!serialized.includes('test-verify-token'), 'verify token must not be exposed');
