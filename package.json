@@ -1,0 +1,20 @@
+{
+  "name": "abumusa-ai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Abumusa AI - WhatsApp assistant backend (Node.js, Express, Gemini AI, Supabase)",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
